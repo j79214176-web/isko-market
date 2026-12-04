@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isko Market | Sign up</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="auth.css">
+</head>
+<body>
+<main class="shell" style="max-width:none;padding:0">
+<section class="brand">
+<h1>Isko Market</h1>
+<p>The trading platform for PUP Lopez Campus students. Barter, buy, sell, and showcase your products.</p>
+<ul class="feats">
+<li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg> Verified PUP Lopez students only</li>
+<li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 013-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 01-3 3H3"/></svg> Barter or buy and sell safely</li>
+<li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5"/><path d="M3 9a3 3 0 006 0 3 3 0 006 0 3 3 0 006 0"/><path d="M5 12v8h14v-8"/></svg> Showcase your class projects</li>
+<li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.2 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg> Ratings and reviews you can trust</li>
+</ul>
+</section>
+<section class="panel">
+<h2>Sign up</h2>
+<form id="f" novalidate>
+<label for="su-name">Full name</label>
+<input id="su-name" type="text" autocomplete="name" required>
+<label for="su-email">Email</label>
+<input id="su-email" type="email" autocomplete="email" required>
+<label for="su-id">Student ID</label>
+<input id="su-id" type="text" placeholder="e.g. 2023-00123-LO-0" required>
+<label for="su-program">Program</label>
+<input id="su-program" type="text" placeholder="e.g. BSIT" required>
+<label for="su-photo">Profile photo (optional)</label>
+<input id="su-photo" type="file" accept="image/*">
+<small>You can add or change it later in My profile.</small>
+<img id="su-prev" class="avprev" alt="Profile photo preview" hidden>
+<label for="su-proof">Proof of enrollment (COR)</label>
+<input id="su-proof" type="file" accept="image/*,.pdf" required>
+<small>Image or PDF, max 1.5 MB. Only the admin can view it.</small>
+<label for="su-pass">Password</label>
+<div class="pw-wrap">
+  <input id="su-pass" type="password" minlength="8" autocomplete="new-password" aria-describedby="pass-rule" required>
+  <button type="button" class="pw-eye" data-target="su-pass" aria-label="Show password" aria-pressed="false" title="Show password">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+  </button>
+</div>
+<p class="rule" id="pass-rule">Minimum 8 characters.</p>
+<label for="su-pass2">Confirm password</label>
+<div class="pw-wrap">
+  <input id="su-pass2" type="password" minlength="8" autocomplete="new-password" aria-describedby="pass2-rule" required>
+  <button type="button" class="pw-eye" data-target="su-pass2" aria-label="Show password" aria-pressed="false" title="Show password">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+  </button>
+</div>
+<p class="rule" id="pass2-rule"></p>
+<p class="msg" id="msg" role="alert"></p>
+<button class="btn">Create account</button>
+</form>
+<p class="sw">Already registered? <a href="login.html">Log in</a></p>
+</section>
+</main>
+<script src="db.js"></script>
+<script src="common.js"></script>
+<script src="signup.js"></script>
+</body>
+</html>

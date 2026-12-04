@@ -1,0 +1,21 @@
+/* Notifications page (minimalist feed cards) */
+.nwrap { max-width: 660px; margin: 0 auto; }
+.nhead { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .6rem; margin-bottom: .8rem; }
+.nhead-title { display: flex; align-items: center; gap: .55rem; }
+.nhead-title h2 { margin: 0; }
+.nbtns { display: flex; gap: .45rem; flex-wrap: wrap; }
+
+.nlist { background: var(--white); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.note { display: flex; align-items: flex-start; gap: .75rem; padding: .85rem 1rem; border-bottom: 1px solid var(--line); cursor: pointer; transition: background .12s; }
+.note:last-child { border-bottom: 0; }
+.note:hover { background: var(--maroon-tint); }
+.note-ic { width: 34px; height: 34px; border-radius: 50%; background: var(--maroon-tint); color: var(--maroon); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: .1rem; }
+.note-body { flex: 1; min-width: 0; }
+.note-body p { margin: 0 0 .15rem; font-size: .94rem; line-height: 1.4; }
+.note.new { background: #fbf4f4; }
+.note.new p { font-weight: 700; }
+.ndot { width: 9px; height: 9px; border-radius: 50%; background: var(--maroon); flex-shrink: 0; margin-top: .45rem; }
+
+@media (max-width: 440px) {
+  .note { padding: .75rem .85rem; }
+}
