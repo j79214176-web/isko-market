@@ -1,7 +1,5 @@
 // Shared by every page: helpers, icons, top bar, login check
 const $ = id => document.getElementById(id);
-const D = () => DB.get();
-const S = d => DB.save(d);
 
 let ME = null;               // filled in by boot() from the server
 const me = () => ME;
@@ -14,21 +12,10 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
   "'": '&#39;'
 }[c]));
 
-const nm = id => (D().users.find(u => u.id == id) || {}).name || 'Deleted user';
-
-const avg = id => {
-  const r = D().reviews.filter(x => x.to == id && !x.hidden);
-  return r.length ? { n: r.length, v: r.reduce((a, x) => a + x.rating, 0) / r.length } : null;
-};
 
 const stars = v => {
   const f = Math.round(v);
   return `<span class="stars" aria-label="${v.toFixed(1)} out of 5">${'★'.repeat(f)}<span class="off">${'★'.repeat(5 - f)}</span></span>`;
-};
-
-const rate = id => {
-  const a = avg(id);
-  return a ? `${stars(a.v)} <small class="mut">${a.v.toFixed(1)} (${a.n})</small>` : '<small class="mut">No reviews yet</small>';
 };
 
 // avatar: profile photo if the user has one, otherwise their first initial
@@ -38,12 +25,10 @@ const avatar = (u, cls = '') => u && u.avatar_path
   ? `<img class="av ${cls}" src="/avatars/${esc(u.avatar_path)}" alt="${esc(u.name)}">`
   : `<span class="av ${cls}">${esc(u && u.name ? u.name[0] : '?')}</span>`;
 
-// Old pages still call av(id). It only knows the logged-in user for now.
+// Avatar of the logged-in user (used in the top bar).
 const av = (id, cls = '') => avatar(ME && ME.id == id ? ME : null, cls);
 
-const plink = id => `<a class="owner" href="profile.html?u=${id}">${esc(nm(id))}</a>`;
 const peso = s => /^\d+(\.\d+)?$/.test(String(s).trim()) ? '₱' + Number(s).toLocaleString() : esc(s);
-const ttl = id => (D().posts.find(p => p.id == id) || {}).title || '(deleted)';
 const fmt = ts => new Date(ts).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 const P = {
@@ -122,15 +107,10 @@ const bd = s => `<span class="bdg ${s}">${s}</span>`;
 const emp = (i, t) => `<div class="empty">${ic(i, 40)}<p>${t}</p></div>`;
 const stat = (i, n, l) => `<div class="stat">${ic(i, 26)}<div><b>${n}</b><span>${l}</span></div></div>`;
 
-const tbl = (h, rows) => rows.length
-  ? `<div class="tw"><table><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`
-  : emp('inbox', 'Nothing here yet.');
-
 const thumb = (p, cls = 'thumb') => p.photo
   ? `<img class="${cls}" src="${p.photo}" alt="${esc(p.title)}">`
   : `<div class="${cls} nophoto c-${p.cat || 'Other'}">${ic(CAT[p.cat] || 'box', 44)}</div>`;
 
-const pm = (d, from, to, text) => d.messages.push({ id: DB.nid(d), from, to, text, ts: Date.now(), read: false });
 
 function toast(t) {
   const el = $('toast');
@@ -143,13 +123,6 @@ function toast(t) {
 function setMsg(id, t, ok) {
   $(id).textContent = t;
   $(id).classList.toggle('ok', !!ok);
-}
-
-function upd(fn) {
-  const d = D();
-  fn(d);
-  S(d);
-  render(); // each page defines render()
 }
 
 // inline forms (open inside the page, no browser pop-ups)
@@ -177,28 +150,6 @@ const val = e => {
   e.preventDefault();
   return e.target.elements.v.value.trim();
 };
-
-// shrink a photo so it fits in browser storage
-function shrink(file, max = 800) {
-  return new Promise((ok, no) => {
-    const fr = new FileReader();
-    fr.onerror = no;
-    fr.onload = () => {
-      const im = new Image();
-      im.onerror = no;
-      im.onload = () => {
-        const r = Math.min(1, max / Math.max(im.width, im.height));
-        const c = document.createElement('canvas');
-        c.width = im.width * r;
-        c.height = im.height * r;
-        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-        ok(c.toDataURL('image/jpeg', .75));
-      };
-      im.src = fr.result;
-    };
-    fr.readAsDataURL(file);
-  });
-}
 
 async function logout() {
   await fetch('/api/logout', { method: 'POST' });
@@ -252,27 +203,6 @@ async function boot(page, o = {}) {
   await loadUnread();
   drawNav();
   return u;
-}
-
-// Permanently remove a user and everything tied to them (used by self-delete and by admin delete)
-function purgeUser(d, id) {
-  const mine = new Set(d.posts.filter(p => p.owner == id).map(p => p.id));
-  d.posts = d.posts.filter(p => p.owner != id);
-  d.posts.forEach(p => {
-    p.likes = p.likes.filter(x => x != id);
-    p.comments = p.comments.filter(c => c.by != id);
-  });
-  d.users.forEach(u => {
-    u.saved = (u.saved || []).filter(x => !mine.has(x));
-  });
-  d.offers = d.offers.filter(o => o.from != id && o.to != id && !mine.has(o.post));
-  d.messages = d.messages.filter(m => m.from != id && m.to != id);
-  d.reviews = d.reviews.filter(r => r.from != id && r.to != id);
-  d.reports = d.reports.filter(r => r.by != id && !(r.type === 'user' && r.target == id) && !(r.type === 'post' && mine.has(r.target)));
-  d.txs.forEach(t => {
-    if ((t.a == id || t.b == id) && t.status === 'scheduled') t.status = 'cancelled';
-  });
-  d.users = d.users.filter(u => u.id != id);
 }
 
 // Call the server. Returns the JSON answer, or throws Error(message).
