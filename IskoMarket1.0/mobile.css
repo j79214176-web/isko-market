@@ -1,0 +1,95 @@
+/* Isko Market | phone layout
+   Loaded LAST on every page. Everything is inside media queries, so the desktop look is unchanged.
+   Main idea: on phones the six tabs become an icon-only bar fixed to the bottom of the screen. */
+
+:root { --tabbar: 58px; --topbar: 56px; }
+
+@media (max-width: 720px) {
+
+  /* ---------- Page frame ---------- */
+  html { -webkit-text-size-adjust: 100%; }
+  body { padding-bottom: calc(var(--tabbar) + env(safe-area-inset-bottom, 0px)); }
+  body:has(nav:empty) { padding-bottom: 0; }          /* login, sign up, logged-out pages: no tab bar */
+  main { padding: .85rem .8rem 1.5rem; }
+
+  /* iOS zooms into any field smaller than 16px; keep fields at 16px so the page never jumps */
+  input, select, textarea { font-size: 16px; }
+
+  /* ---------- Top bar: logo on the left, avatar and log-out icon on the right ---------- */
+  .top { position: sticky; top: 0; z-index: 60; min-height: var(--topbar);
+         padding: .45rem .8rem; padding-top: calc(.45rem + env(safe-area-inset-top, 0px));
+         padding-left: max(.8rem, env(safe-area-inset-left, 0px)); padding-right: max(.8rem, env(safe-area-inset-right, 0px)); }
+  .logo { font-size: 1.1rem; gap: .4rem; }
+  .who { gap: .5rem; }
+  .who .uname, .who .role, .who .lbl { display: none; }
+  .who button { width: 38px; height: 38px; padding: 0; justify-content: center; border-radius: 50%; }
+  .who a.tl { padding: .4rem .8rem; }
+
+  /* ---------- Bottom tab bar (icons only) ---------- */
+  nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+        display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0;
+        padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+        overflow: visible; background: var(--white);
+        border-top: 1px solid var(--line); border-bottom: 0; box-shadow: 0 -4px 16px rgba(34, 26, 26, .08); }
+  nav:empty { display: none; }
+  nav a { height: var(--tabbar); padding: 0; justify-content: center; gap: 0;
+          border-bottom: 0; border-top: 3px solid transparent; min-width: 0; -webkit-tap-highlight-color: transparent; }
+  nav a .nl { display: none; }
+  nav a svg { width: 25px; height: 25px; }
+  nav a.on { border-top-color: var(--maroon); background: var(--maroon-tint); }
+  nav a:active { background: var(--maroon-tint); }
+  nav .dot { position: absolute; top: 7px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 4px;
+             font-size: .66rem; border: 2px solid var(--white); box-sizing: content-box; }
+
+  /* messages that pop up must sit above the tab bar */
+  #toast { bottom: calc(var(--tabbar) + env(safe-area-inset-bottom, 0px) + .8rem); max-width: calc(100vw - 2rem); text-align: center; }
+
+  /* pop-up windows (photo viewer, dialogs) use the full screen and respect the notch */
+  #ov { padding: 0; align-items: flex-end; z-index: 90; }
+  .vbox { width: 100%; max-height: 94dvh; border-radius: 16px 16px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+  /* ---------- Headings and cards ---------- */
+  h2 { font-size: 1.15rem; margin: 1.1rem 0 .6rem; }
+  .stats > .stat:last-child:nth-child(odd) { grid-column: 1 / -1; }   /* an odd last tile fills the row */
+  .card, .post, .ocard, .notif { border-radius: 14px; }
+
+  /* ---------- Chat (Inbox): fill the space between the top bar and the tab bar ---------- */
+  body:has(.chatwrap) main { padding: 0; }
+  .chatwrap { height: calc(100dvh - var(--topbar) - var(--tabbar) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+              min-height: 0; border: 0; border-radius: 0; }
+  .reply { padding: .55rem .7rem; }
+}
+
+/* ---------- Small phones ---------- */
+@media (max-width: 440px) {
+  /* Profile card: avatar + name side by side, action buttons on their own row (no more one-letter-per-line names) */
+  .pcard { padding: 1rem; }
+  .pcard-top { flex-wrap: wrap; gap: .8rem; }
+  .pcard .av.big { width: 62px; height: 62px; font-size: 1.6rem; }
+  .pcard-head { flex: 1 1 140px; }
+  .pcard-acts { flex: 1 1 100%; justify-content: flex-end; }
+  .logo { font-size: 1.02rem; }
+  .logo svg { width: 20px; height: 20px; }
+  main { padding: .75rem .7rem 1.2rem; }
+}
+@media (max-width: 340px) {
+  nav a svg { width: 22px; height: 22px; }
+  .logo { font-size: .95rem; }
+}
+
+/* The HTML "hidden" attribute must always win (the sign-up photo preview showed a broken image box without this) */
+[hidden] { display: none !important; }
+
+/* ---------- Login and Sign up on phones: form first, short brand banner ---------- */
+@media (max-width: 800px) {
+  .shell { min-height: 100dvh; grid-template-rows: auto 1fr; }
+  .brand { padding: 1.4rem 1.25rem 1.2rem; padding-top: calc(1.4rem + env(safe-area-inset-top, 0px)); }
+  .brand h1 { font-size: 1.9rem; margin-bottom: .4rem; }
+  .brand p { font-size: .95rem; line-height: 1.45; }
+  .feats { display: none; }
+  .panel { padding: 1.4rem 1.25rem calc(2rem + env(safe-area-inset-bottom, 0px)); }
+  .panel { justify-content: flex-start; }
+  .panel form { max-width: none; }
+  .panel input, .panel select { min-height: 46px; }
+  .panel .btn { min-height: 48px; }
+}

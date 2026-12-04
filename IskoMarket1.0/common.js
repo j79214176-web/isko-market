@@ -230,7 +230,7 @@ function drawNav() {
     ? [['admin.html', 'Admin', 'shield'], ['showcase.html', 'Showcase', 'store'], ['offers.html', 'Offers', 'repeat']]
     : [['index.html', 'Home', 'home'], ['showcase.html', 'Showcase', 'store'], ['offers.html', 'Offers', 'repeat'],
        ['inbox.html', 'Inbox', 'mail'], ['notifications.html', 'Notifications', 'bell'], ['profile.html', 'My profile', 'users']];
-  $('nav').innerHTML = items.map(([h, l, i]) => `<a href="${h}" class="${h === ACTIVE ? 'on' : ''}">${ic(i)}${l}${h === 'inbox.html' && n ? `<i class="dot">${n}</i>` : ''}${h === 'notifications.html' && NOTIFS ? `<i class="dot">${NOTIFS}</i>` : ''}</a>`).join('');
+  $('nav').innerHTML = items.map(([h, l, i]) => `<a href="${h}" class="${h === ACTIVE ? 'on' : ''}" title="${l}" aria-label="${l}"${h === ACTIVE ? ' aria-current="page"' : ''}>${ic(i)}<span class="nl">${l}</span>${h === 'inbox.html' && n ? `<i class="dot">${n}</i>` : ''}${h === 'notifications.html' && NOTIFS ? `<i class="dot">${NOTIFS}</i>` : ''}</a>`).join('');
 }
 
 // call at the start of every page. Returns the logged-in user (or null)
@@ -247,7 +247,7 @@ async function boot(page, o = {}) {
   }
 
   $('top').innerHTML = `<a class="logo" href="${u && u.role === 'admin' ? 'admin.html' : 'index.html'}">${ic('store', 22)} Isko Market</a>` + (u
-    ? `<span class="who"><a href="profile.html" title="My profile">${av(u.id)}</a> ${esc(u.name)} <small class="role">${u.role}</small><button onclick="logout()">${ic('out', 14)} Log out</button></span>`
+    ? `<span class="who"><a href="profile.html" title="My profile">${av(u.id)}</a> <span class="uname">${esc(u.name)}</span> <small class="role">${u.role}</small><button onclick="logout()" title="Log out" aria-label="Log out">${ic('out', 14)}<span class="lbl"> Log out</span></button></span>`
     : '<span class="who"><a class="tl" href="login.html">Log in</a><a class="tl fill" href="signup.html">Sign up</a></span>');
   await loadUnread();
   drawNav();
