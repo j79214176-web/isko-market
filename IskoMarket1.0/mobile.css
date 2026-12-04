@@ -8,16 +8,19 @@
 
   /* ---------- Page frame ---------- */
   html { -webkit-text-size-adjust: 100%; }
-  body { padding-bottom: calc(var(--tabbar) + env(safe-area-inset-bottom, 0px)); }
+  /* the top bar and tab bar are fixed, so leave room for both */
+  body { padding-top: calc(var(--topbar) + env(safe-area-inset-top, 0px)); padding-bottom: calc(var(--tabbar) + env(safe-area-inset-bottom, 0px)); }
   body:has(nav:empty) { padding-bottom: 0; }          /* login, sign up, logged-out pages: no tab bar */
+  body:has(.shell) { padding: 0; }                    /* login and sign up have no top bar or tab bar */
   main { padding: .85rem .8rem 1.5rem; }
 
   /* iOS zooms into any field smaller than 16px; keep fields at 16px so the page never jumps */
   input, select, textarea { font-size: 16px; }
 
   /* ---------- Top bar: logo on the left, avatar and log-out icon on the right ---------- */
-  .top { position: sticky; top: 0; z-index: 60; min-height: var(--topbar);
-         padding: .45rem .8rem; padding-top: calc(.45rem + env(safe-area-inset-top, 0px));
+  .top { position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+         height: calc(var(--topbar) + env(safe-area-inset-top, 0px)); min-height: 0; padding: 0 .8rem;
+         padding-top: env(safe-area-inset-top, 0px);
          padding-left: max(.8rem, env(safe-area-inset-left, 0px)); padding-right: max(.8rem, env(safe-area-inset-right, 0px)); }
   .logo { font-size: 1.1rem; gap: .4rem; }
   .who { gap: .5rem; }
