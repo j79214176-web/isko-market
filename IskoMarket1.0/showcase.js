@@ -135,9 +135,8 @@ function postHtml(p) {
   <div class="pb"><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p><p class="ask">${ic(p.type === 'barter' ? 'repeat' : 'tag', 14)} <span class="price">${peso(p.ask)}</span>${p.qty > 1 && live ? ` <small class="mut">· ${p.qty} available</small>` : ''}${p.qty === 1 && live && p.type !== 'barter' ? ' <small class="low">Last one!</small>' : ''}</p></div>
   <div class="imgwrap ${gone ? 'dim' : ''}">${gone ? `<span class="soldmark">${p.status === 'sold' ? 'SOLD' : 'TRADED'}</span>` : ''}${galleryHtml(p)}</div>
   <div class="pc"><span>${ic('thumb', 14)} ${p.likes}</span><span class="lnk" onclick="tg(${p.id})">${p.comments.length} comment${p.comments.length === 1 ? '' : 's'}</span></div>
-  <div class="pbar"><button class="${p.liked ? 'on' : ''}" onclick="like(${p.id})">${ic('thumb')} Like</button><button onclick="tg(${p.id})">${ic('chat')} Comment</button><button onclick="share(${p.id})">${ic('share')} Share</button>${adm || p.owner == u.id ? '' : `<button class="${p.saved ? 'saved' : ''}" onclick="save(${p.id})">${ic('bookmark')} ${p.saved ? 'Saved' : 'Save'}</button>`}</div>
-  ${isOpen ? `<div class="cmts">${p.comments.map(c => `<div class="cm2">${avatar({ name: c.by_name, avatar_path: c.by_avatar })}<div class="cb2"><b>${esc(c.by_name)}</b> ${esc(c.text)}<small>${fmt(c.created_at)}${c.by_id == u.id || adm ? `<a onclick="delC(${c.id})">Delete</a>` : ''}</small></div></div>`).join('')}
-  <form class="cform" onsubmit="addC(event,${p.id})">${avatar(u)}<input name="v" autocomplete="off" placeholder="Write a comment..." required></form></div>` : ''}
+ <div class="pbar">${adm ? '' : `<button class="${p.liked ? 'on' : ''}" onclick="like(${p.id})">${ic('thumb')} Like</button><button onclick="tg(${p.id})">${ic('chat')} Comment</button><button onclick="share(${p.id})">${ic('share')} Share</button>`}${adm || p.owner == u.id ? '' : `<button class="${p.saved ? 'saved' : ''}" onclick="save(${p.id})">${ic('bookmark')} ${p.saved ? 'Saved' : 'Save'}</button>`}</div>
+  ${isOpen ? `<div class="cmts">${p.comments.map(c => `<div class="cm2">${avatar({ name: c.by_name, avatar_path: c.by_avatar })}<div class="cb2"><b>${esc(c.by_name)}</b> ${esc(c.text)}<small>${fmt(c.created_at)}${c.by_id == u.id || adm ? `<a onclick="delC(${c.id})">Delete</a>` : ''}</small></div></div>`).join('')}${adm ? '' : `<form class="cform" onsubmit="addC(event,${p.id})">${avatar(u)}<input name="v" autocomplete="off" placeholder="Write a comment..." required></form>`}</div>` : ''}
   ${acts(p, u, adm, live)}
   <div class="inl" id="inl-p${p.id}"></div></article>`;
 }
@@ -170,7 +169,11 @@ function moreMenu(p, u, adm, live) {
 // The main action at the bottom of a post.
 function acts(p, u, adm, live) {
   const own = p.owner == u.id;
-  const main = !adm && !own && live ? btn('Send trade offer', `offerForm(${p.id})`) : '';
+  const isBarter = p.type === 'barter';
+  const isDone = ['sold', 'traded', 'completed'].includes(String(p.status || '').toLowerCase());
+  const main = !adm && !own && live && isBarter && !isDone
+    ? btn('Send trade offer', `offerForm(${p.id})`)
+    : '';
   return main ? `<div class="pacts acts">${main}</div>` : '';
 }
 
@@ -370,7 +373,10 @@ function editGo(e, id) {
 
 // ---------- Actions on posts ----------
 
-const like   = id => act(() => api(`/api/posts/${id}/like`, { method: 'POST' }));
+const like = id => {
+  if (me().role === 'admin') return;
+  return act(() => api(`/api/posts/${id}/like`, { method: 'POST' }));
+};
 const save   = id => act(() => api(`/api/posts/${id}/save`, { method: 'POST' }));
 const sold   = id => act(() => api(`/api/posts/${id}/sold`, { method: 'POST' }), 'Marked as sold.');
 const reopen = id => act(() => api(`/api/posts/${id}/reopen`, { method: 'POST' }), 'Post is active again.');
