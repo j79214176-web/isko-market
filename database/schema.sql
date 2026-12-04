@@ -154,12 +154,11 @@ CREATE TABLE post_images (
   INDEX idx_post_images_post (post_id, sort_order)
 ) ENGINE=InnoDB;
 
--- 12. post_images (multiple photos per post, ordered)
-CREATE TABLE post_images (
-  id         INT AUTO_INCREMENT PRIMARY KEY,
-  post_id    INT NOT NULL,
-  image_path VARCHAR(255) NOT NULL,
-  sort_order INT NOT NULL DEFAULT 0,
-  FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
-  INDEX idx_post_images_post (post_id, sort_order)
+-- 13. stored_files (uploaded photos and CORs, kept in the database so a redeploy cannot erase them)
+CREATE TABLE stored_files (
+  name       VARCHAR(80)  NOT NULL PRIMARY KEY,   -- random name, e.g. 3f2a....jpg (what the other tables store)
+  kind       ENUM('avatar','post','cor') NOT NULL,
+  mime       VARCHAR(50)  NOT NULL,
+  data       MEDIUMBLOB   NOT NULL,                -- the file itself (max 1.5 MB each)
+  created_at TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;

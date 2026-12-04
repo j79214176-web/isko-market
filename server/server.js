@@ -29,18 +29,37 @@ const EXT = {
   'application/pdf': '.pdf'
 };
 
+// Uploaded files are kept in the database (table stored_files), not on the server's disk.
+// Render's free plan erases the disk on every deploy or restart, so files saved there disappear.
+// Each file still gets a random name, and photos are still served from /avatars/... and /posts/...
+const KIND = file =>
+  file.fieldname === 'proof' ? 'cor'
+    : (file.fieldname === 'image' || file.fieldname === 'images') ? 'post'
+      : 'avatar';
+
+const dbStorage = {
+  _handleFile(req, file, cb) {
+    const chunks = [];
+    file.stream.on('data', c => chunks.push(c));
+    file.stream.on('error', cb);
+    file.stream.on('end', async () => {
+      if (file.stream.truncated) return cb(new Error('File too large'));   // multer reports LIMIT_FILE_SIZE itself
+      try {
+        const name = crypto.randomUUID() + EXT[file.mimetype];
+        const data = Buffer.concat(chunks);
+        await db.query('INSERT INTO stored_files (name, kind, mime, data) VALUES (?, ?, ?, ?)',
+          [name, KIND(file), file.mimetype, data]);
+        cb(null, { filename: name, size: data.length });
+      } catch (e) { cb(e); }
+    });
+  },
+  _removeFile(req, file, cb) {
+    db.query('DELETE FROM stored_files WHERE name = ?', [file.filename]).then(() => cb(null), cb);
+  }
+};
+
 const upload = multer({
-  storage: multer.diskStorage({
-    destination: (req, file, cb) => cb(
-      null,
-      file.fieldname === 'proof'
-        ? COR_DIR
-        : (file.fieldname === 'image' || file.fieldname === 'images')
-          ? POST_DIR
-          : AVATAR_DIR
-    ),
-    filename: (req, file, cb) => cb(null, crypto.randomUUID() + EXT[file.mimetype])
-  }),
+  storage: dbStorage,
   limits: { fileSize: 1.5 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     const allowed = file.fieldname === 'proof'
@@ -50,9 +69,22 @@ const upload = multer({
   }
 });
 
-// Delete an avatar, post photo, or COR file from disk (ignores errors and empty names).
+// Delete an avatar, post photo, or COR file (ignores errors and empty names).
+// The first argument is kept so the calls elsewhere in this file did not need to change.
 function removeFile(dir, name) {
-  if (name) fs.unlink(path.join(dir, path.basename(name)), () => {});
+  if (name) db.query('DELETE FROM stored_files WHERE name = ?', [path.basename(name)]).catch(() => {});
+}
+
+// Send a stored file. Returns false if it does not exist.
+async function sendStored(res, kind, name, isPrivate) {
+  const [[f]] = await db.query('SELECT mime, data FROM stored_files WHERE name = ? AND kind = ?',
+    [path.basename(String(name)), kind]);
+  if (!f) return false;
+  res.set('Content-Type', f.mime);
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('Cache-Control', isPrivate ? 'private, no-store' : 'public, max-age=31536000, immutable');
+  res.send(f.data);
+  return true;
 }
 
 
@@ -111,10 +143,16 @@ app.post('/api/signup',
       const { name, email, sid, program, password } = req.body;
       const proof = req.files?.proof?.[0];
       const photo = req.files?.photo?.[0];
-      if (!name || !email || !sid || !program || !password || !proof)
+      // If signup fails, do not keep the files that were just uploaded.
+      const dropUploads = () => { removeFile(null, proof && proof.filename); removeFile(null, photo && photo.filename); };
+      if (!name || !email || !sid || !program || !password || !proof) {
+        dropUploads();
         return res.status(400).json({ error: 'Fill in all required fields.' });
-      if (password.length < 8)
+      }
+      if (password.length < 8) {
+        dropUploads();
         return res.status(400).json({ error: 'Password must be at least 8 characters.' });
+      }
 
       const hash = await bcrypt.hash(password, 10);
       await db.query(
@@ -124,6 +162,8 @@ app.post('/api/signup',
       );
       res.json({ ok: true });
     } catch (err) {
+      removeFile(null, req.files?.proof?.[0]?.filename);
+      removeFile(null, req.files?.photo?.[0]?.filename);
       if (err.code === 'ER_DUP_ENTRY')
         return res.status(409).json({ error: 'Email or student ID already registered.' });
       console.error(err);
@@ -819,10 +859,8 @@ app.post('/api/admin/users/:id/status', requireLogin, requireAdmin, async (req, 
 app.get('/api/admin/users/:id/cor', requireLogin, requireAdmin, async (req, res) => {
   const [[u]] = await db.query('SELECT cor_path FROM users WHERE id = ?', [Number(req.params.id)]);
   if (!u || !u.cor_path) return res.status(404).json({ error: 'No COR on file.' });
-  res.set('X-Content-Type-Options', 'nosniff');
-  res.sendFile(path.join(COR_DIR, path.basename(u.cor_path)), err => {
-    if (err && !res.headersSent) res.status(404).json({ error: 'The COR file is missing.' });
-  });
+  if (!(await sendStored(res, 'cor', u.cor_path, true)))
+    res.status(404).json({ error: 'The COR file is missing.' });
 });
 
 // Delete an account and everything tied to it (the database cascades the rows).
@@ -915,8 +953,12 @@ app.post('/api/admin/reports/:id/dismiss', requireLogin, requireAdmin, async (re
 
 
 // ---------- Static files (keep these LAST, just before the error handler) ----------
-app.use('/avatars', express.static(AVATAR_DIR));                       // public photos only
-app.use('/posts', express.static(POST_DIR));                           // post photos
+app.get('/avatars/:name', async (req, res) => {                        // public profile photos
+  if (!(await sendStored(res, 'avatar', req.params.name, false))) res.status(404).end();
+});
+app.get('/posts/:name', async (req, res) => {                          // post photos
+  if (!(await sendStored(res, 'post', req.params.name, false))) res.status(404).end();
+});
 app.use(express.static(path.join(__dirname, '..', 'IskoMarket1.0')));  // the website
 
 
