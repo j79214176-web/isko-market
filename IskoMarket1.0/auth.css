@@ -1,94 +1,160 @@
-/* Login and sign up pages */
-.shell {
+/* Login and sign up pages
+   Layout: one rounded card on a dark page. A white form panel sits next to a panel that uses
+   the PUP campus photo as its background. Sign up flips the card so the photo is on the left. */
+
+body.auth {
+  background: #1f1f1f;
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  place-items: center;
+  padding: 1.5rem;
 }
 
-.brand {
-  background: var(--maroon);
-  color: var(--white);
-  padding: 4rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.brand h1 {
-  font-size: clamp(2.2rem, 5vw, 4rem);
-  margin: 0 0 1rem;
-  letter-spacing: -0.02em;
-}
-
-.brand p {
-  max-width: 32ch;
-  font-size: 1.15rem;
-  line-height: 1.6;
-  margin: 0;
-  opacity: .9;
-}
-
-.feats {
-  list-style: none;
+.shell {
+  width: 100%;
+  max-width: none;
   padding: 0;
-  margin: 2rem 0 0;
+  margin: 0;
+}
+
+/* ---------- The card ---------- */
+.auth-card {
   display: grid;
-  gap: .9rem;
+  grid-template-columns: 1fr 1fr;
+  max-width: 940px;
+  margin: 0 auto;
+  border-radius: 28px;
+  overflow: hidden;
+  background: var(--white);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, .55);
 }
 
-.feats li {
-  display: flex;
-  align-items: center;
-  gap: .7rem;
+/* sign up has more fields, so the form side gets more room */
+.auth-card.wide {
+  max-width: 1120px;
+  grid-template-columns: 1.4fr 1fr;
 }
 
-.feats svg {
-  flex-shrink: 0;
-  background: rgba(255, 255, 255, .15);
-  padding: 7px;
-  box-sizing: content-box;
-  border-radius: 8px;
+/* put the photo on the left (swap the two columns too) */
+.auth-card.flip {
+  grid-template-columns: 1fr 1.4fr;
 }
 
+.auth-card.flip .brand {
+  order: -1;
+}
+
+/* ---------- Form side ---------- */
 .panel {
   background: var(--white);
-  padding: 3rem 4rem;
+  padding: 3rem 3rem 2.5rem;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  align-items: center;
 }
 
 .panel h2 {
-  margin: 0 0 .5rem;
+  margin: 0 0 1.4rem;
+  font-size: 2.1rem;
+  font-weight: 800;
+  color: var(--ink);
+  text-align: center;
 }
 
 .panel form {
   width: 100%;
-  max-width: 420px;
+  max-width: 360px;
   display: flex;
   flex-direction: column;
 }
 
+.auth-card.wide .panel form {
+  max-width: 100%;
+}
+
 .panel label {
   font-weight: 600;
-  font-size: .9rem;
+  font-size: .85rem;
   margin: 1rem 0 .35rem;
 }
 
 .panel input {
   width: 100%;
   max-width: 100%;
-  box-sizing: border-box;
+  background: #eee;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  padding: .8rem 1rem;
+}
+
+.panel input::placeholder {
+  color: #8a8080;
+}
+
+.panel input:focus {
+  background: var(--white);
+  border-color: var(--maroon);
+  outline: 3px solid var(--maroon-tint);
+}
+
+.panel input[type="file"] {
+  padding: .55rem .7rem;
+  font-size: .88rem;
+}
+
+.panel input[type="file"]::file-selector-button {
+  background: var(--maroon-tint);
+  color: var(--maroon);
+  border: 0;
+  border-radius: 8px;
+  padding: .4rem .8rem;
+  margin-right: .7rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .panel small {
+  display: block;
   color: var(--mut);
   margin-top: .3rem;
+  font-size: .8rem;
+}
+
+.panel .btn {
+  align-self: center;
+  margin-top: 1.4rem;
+  min-width: 190px;
+  padding: .8rem 1.6rem;
+  border-radius: 10px;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+
+.panel .btn:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+/* sign up fields sit in two columns */
+.fgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 1.1rem;
+}
+
+.fgrid .fld {
+  min-width: 0;
+}
+
+.fgrid label {
+  margin-top: .85rem;
 }
 
 .avprev {
-  width: 64px;
-  height: 64px;
+  width: 56px;
+  height: 56px;
   object-fit: cover;
   border-radius: 50%;
   margin-top: .5rem;
@@ -104,7 +170,7 @@
 }
 
 .pw-wrap input {
-  padding-right: 2.75rem;
+  padding-right: 2.9rem;
 }
 
 .pw-wrap input::-ms-reveal,
@@ -114,7 +180,7 @@
 
 .pw-eye {
   position: absolute;
-  right: .45rem;
+  right: .5rem;
   top: 50%;
   transform: translateY(-50%);
   width: 2rem;
@@ -132,8 +198,8 @@
 }
 
 .pw-eye:hover {
-  color: var(--ink, #1f2328);
-  background: rgba(0, 0, 0, .05);
+  color: var(--ink);
+  background: rgba(0, 0, 0, .06);
 }
 
 .pw-eye:focus-visible {
@@ -143,10 +209,10 @@
 
 /* Live password validation hints */
 .rule {
-  font-size: .84rem;
+  font-size: .8rem;
   margin: .35rem 0 0;
   color: var(--mut);
-  min-height: 1.15rem;
+  min-height: 1.1rem;
 }
 
 .rule.bad {
@@ -157,14 +223,11 @@
   color: #1d6b2f;
 }
 
-.panel .btn {
-  margin-top: 1.5rem;
-}
-
 .msg {
   min-height: 1.2rem;
-  margin: .8rem 0 0;
+  margin: .9rem 0 0;
   font-size: .9rem;
+  text-align: center;
   color: var(--maroon);
 }
 
@@ -172,41 +235,72 @@
   color: #1d6b2f;
 }
 
-.sw {
-  margin-top: 1.2rem;
+/* ---------- Photo side ---------- */
+.brand {
+  /* dark maroon tint over the PUP photo keeps the white text readable */
+  background:
+    linear-gradient(160deg, rgba(110, 0, 0, .42), rgba(30, 0, 0, .74)),
+    url("pup-campus.jpg") center / cover no-repeat;
+  color: var(--white);
+  padding: 3rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
-@media (max-width: 800px) {
-  .shell {
-    grid-template-columns: 1fr;
-  }
-
-  .brand,
-  .panel {
-    padding: 2rem;
-  }
-
-  .panel form {
-    max-width: 100%;
-  }
+.brand-logo {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  margin-bottom: 1.1rem;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, .45);
 }
 
-@media (max-width: 480px) {
-  .brand {
-    padding: 1.75rem 1.25rem;
-  }
+.brand h1 {
+  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  margin: 0 0 .8rem;
+  letter-spacing: -.01em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .45);
+}
 
-  .brand p {
-    font-size: 1rem;
-  }
+.brand p {
+  max-width: 30ch;
+  margin: 0;
+  line-height: 1.55;
+  font-size: 1.02rem;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .5);
+}
 
-  .feats {
-    margin-top: 1.25rem;
-    gap: .65rem;
-    font-size: .95rem;
-  }
+.brand .brand-sub {
+  margin-top: 1.8rem;
+  font-weight: 600;
+}
 
-  .panel {
-    padding: 1.75rem 1.25rem 2.5rem;
-  }
+.brand-btn {
+  margin-top: .8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 190px;
+  padding: .75rem 1.6rem;
+  border: 2px solid var(--white);
+  border-radius: 10px;
+  color: var(--white);
+  background: rgba(255, 255, 255, .06);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+
+.brand-btn:hover {
+  background: var(--white);
+  color: var(--maroon);
+  text-decoration: none;
+}
+
+.brand-btn:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
 }
