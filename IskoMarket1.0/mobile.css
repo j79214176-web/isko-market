@@ -84,7 +84,8 @@
 [hidden] { display: none !important; }
 
 /* ---------- Login and Sign up on tablets and phones ----------
-   The photo becomes a banner above the form. The desktop card layout lives in auth.css. */
+   Full screen: the photo becomes a banner on top and the form fills the rest of the screen.
+   The desktop card layout lives in auth.css. */
 @media (max-width: 800px) {
   body.auth {
     display: block;
@@ -92,26 +93,43 @@
     background: var(--white);
   }
 
+  body.auth::before {
+    display: none;
+  }
+
   .shell {
     min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
   }
 
   .auth-card,
   .auth-card.wide,
   .auth-card.flip {
     grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
     max-width: none;
     min-height: 100vh;
+    min-height: 100dvh;
     border-radius: 0;
     box-shadow: none;
+  }
+
+  /* back button sits on the photo banner and scrolls away with it */
+  .back {
+    position: absolute;
+    top: calc(.8rem + env(safe-area-inset-top, 0px));
+    left: .8rem;
+    padding: .45rem .9rem .45rem .7rem;
   }
 
   /* photo first on both pages */
   .brand,
   .auth-card.flip .brand {
     order: -1;
+    min-height: 0;
     padding: 1.6rem 1.25rem 1.5rem;
-    padding-top: calc(1.6rem + env(safe-area-inset-top, 0px));
+    padding-top: calc(3.6rem + env(safe-area-inset-top, 0px));
   }
 
   .brand-logo {
@@ -144,6 +162,14 @@
     justify-content: flex-start;
   }
 
+  .panel h2 {
+    font-size: 1.8rem;
+  }
+
+  .panel form {
+    max-width: 420px;
+  }
+
   .panel input,
   .panel select {
     min-height: 48px;
@@ -156,14 +182,6 @@
   .panel .btn {
     min-height: 48px;
     width: 100%;
-  }
-
-  .panel h2 {
-    font-size: 1.8rem;
-  }
-
-  .panel form {
-    max-width: 420px;
   }
 }
 

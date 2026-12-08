@@ -51,3 +51,97 @@
 @media (max-width: 400px) {
   .hbtn a { flex: 1 1 auto; justify-content: center; }
 }
+
+/* ===================================================================
+   Landing page (visitors who are not logged in)
+   =================================================================== */
+body.landing main { max-width: none; padding: 0; }
+.land { overflow: hidden; }
+.lwrap { max-width: 1100px; margin: 0 auto; padding-left: 1.5rem; padding-right: 1.5rem; }
+.lsec { padding-top: 3.5rem; }
+
+/* hero */
+.lhero {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(212, 160, 23, .22), transparent 40%),
+    linear-gradient(130deg, var(--maroon), var(--maroon-dark) 70%);
+  color: var(--white);
+  padding: 4rem 0 4.5rem;
+}
+.lhero-in { display: grid; grid-template-columns: 1.1fr .9fr; gap: 3rem; align-items: center; }
+.lbadge {
+  display: inline-flex; align-items: center; gap: .4rem;
+  background: rgba(255, 255, 255, .15); border: 1px solid rgba(255, 255, 255, .3);
+  padding: .3rem .8rem; border-radius: 99px; font-size: .85rem; font-weight: 600;
+}
+.lhero h1 { font-size: clamp(2rem, 4.6vw, 3.3rem); line-height: 1.1; letter-spacing: -.02em; margin: 1rem 0 .9rem; }
+.lhero p { max-width: 46ch; font-size: 1.08rem; line-height: 1.6; opacity: .92; margin: 0 0 1.6rem; }
+.lbtns { display: flex; flex-wrap: wrap; gap: .7rem; }
+.lbig { padding: .8rem 1.5rem; border-radius: 10px; font-size: 1rem; }
+.lghost {
+  display: inline-flex; align-items: center; justify-content: center; font-weight: 700;
+  color: var(--white); border: 2px solid rgba(255, 255, 255, .75); background: rgba(255, 255, 255, .06);
+}
+.lghost:hover { background: var(--white); color: var(--maroon); text-decoration: none; }
+
+.lhero-img { position: relative; }
+.lphoto {
+  width: 100%; height: 440px; object-fit: cover; object-position: 70% 40%;
+  border-radius: 24px; display: block; box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
+  border: 4px solid rgba(255, 255, 255, .85);
+}
+.lseal {
+  position: absolute; left: -24px; bottom: -24px; width: 88px; height: 88px; border-radius: 50%;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .45); background: var(--white);
+}
+
+/* sections */
+.lh2 { text-align: center; font-size: clamp(1.4rem, 3vw, 2rem); margin: 0 0 1.6rem; color: var(--ink); letter-spacing: -.01em; }
+
+.lfeats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.lfeat {
+  background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 1.4rem 1.2rem;
+  transition: transform .15s, box-shadow .15s;
+}
+.lfeat:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(92, 0, 0, .1); }
+.lic {
+  display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px;
+  border-radius: 14px; background: var(--maroon-tint); color: var(--maroon); margin-bottom: .8rem;
+}
+.lfeat h3 { font-size: 1.05rem; margin: 0 0 .35rem; }
+.lfeat p { margin: 0; color: var(--mut); font-size: .92rem; line-height: 1.5; }
+
+.lsteps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.lsteps li { display: flex; gap: .8rem; align-items: flex-start; }
+.lnum {
+  flex-shrink: 0; width: 38px; height: 38px; border-radius: 50%; background: var(--maroon); color: var(--white);
+  display: inline-flex; align-items: center; justify-content: center; font-weight: 800;
+}
+.lsteps h3 { font-size: 1rem; margin: .1rem 0 .25rem; }
+.lsteps p { margin: 0; color: var(--mut); font-size: .9rem; line-height: 1.5; }
+
+.lcta {
+  margin-top: 3.5rem; background: linear-gradient(120deg, var(--maroon), var(--maroon-dark)); color: var(--white);
+  border-radius: 20px; padding: 2rem 2.2rem; display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; flex-wrap: wrap;
+}
+.lcta h2 { color: var(--white); margin: 0 0 .3rem; font-size: 1.5rem; }
+.lcta p { margin: 0; opacity: .9; }
+.lfoot { text-align: center; color: var(--mut); font-size: .88rem; padding: 2.5rem 1rem 2rem; }
+
+@media (max-width: 900px) {
+  .lfeats, .lsteps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .lhero { padding: 2.2rem 0 3rem; }
+  .lhero-in { grid-template-columns: 1fr; gap: 2rem; }
+  .lphoto { height: 260px; }
+  .lseal { left: auto; right: 12px; bottom: -22px; width: 72px; height: 72px; }
+  .lsec { padding-top: 2.5rem; }
+}
+@media (max-width: 520px) {
+  .lwrap { padding-left: 1.1rem; padding-right: 1.1rem; }
+  .lfeats, .lsteps { grid-template-columns: 1fr; }
+  .lbtns a { flex: 1 1 auto; }
+  .lcta { padding: 1.5rem 1.3rem; }
+  .lcta .btn { width: 100%; }
+}
