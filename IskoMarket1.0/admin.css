@@ -7,8 +7,8 @@
 
 .alist { display: grid; gap: .7rem; }
 .acard {
-  background: var(--white); border: 1px solid var(--line); border-radius: 12px;
-  padding: .95rem 1.05rem; display: grid; gap: .5rem;
+  background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow);
+  padding: 1rem 1.1rem; display: grid; gap: .5rem;
 }
 .acard-top { display: flex; justify-content: space-between; align-items: flex-start; gap: .6rem; }
 .acard-title { font-weight: 700; font-size: 1rem; color: var(--ink); line-height: 1.3; word-break: break-word; }
@@ -24,6 +24,12 @@
 
 .acard-acts button.danger { color: var(--bad); border-color: #f3c8c5; }
 .acard-acts button.danger:hover { background: #fdecea; }
+
+/* the admin has 5 stat tiles: keep them on one row on wide screens */
+@media (min-width: 801px) {
+  .stats:has(> .stat:nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .6rem; }
+  .stats:has(> .stat:nth-child(5)) .stat { padding: .8rem; gap: .6rem; }
+}
 
 @media (max-width: 560px) {
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }

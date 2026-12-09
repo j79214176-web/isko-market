@@ -5,7 +5,7 @@
 .nhead-title h2 { margin: 0; }
 .nbtns { display: flex; gap: .45rem; flex-wrap: wrap; }
 
-.nlist { background: var(--white); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.nlist { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow); overflow: hidden; }
 .note { display: flex; align-items: flex-start; gap: .75rem; padding: .85rem 1rem; border-bottom: 1px solid var(--line); cursor: pointer; transition: background .12s; }
 .note:last-child { border-bottom: 0; }
 .note:hover { background: var(--maroon-tint); }

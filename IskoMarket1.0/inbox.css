@@ -2,7 +2,7 @@
 .chatwrap {
   display: grid; grid-template-columns: 310px 1fr;
   height: calc(100dvh - 156px); min-height: 450px;
-  background: var(--white); border: 1px solid var(--line); border-radius: 12px;
+  background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow);
   overflow: hidden;
 }
 .clist { border-right: 1px solid var(--line); overflow-y: auto; display: flex; flex-direction: column; }
@@ -32,8 +32,8 @@
 
 .cbody { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: .45rem; background: #fbf7f7; }
 .cbody .empty { border: 0; background: none; margin: auto; }
-.bub { max-width: 75%; padding: .55rem .9rem; border-radius: 16px 16px 16px 4px; background: #ebe6e6; color: var(--ink); align-self: flex-start; word-break: break-word; }
-.bub.me { background: var(--maroon); color: var(--white); align-self: flex-end; border-radius: 16px 16px 4px 16px; }
+.bub { max-width: 75%; padding: .6rem 1rem; border-radius: 18px 18px 18px 4px; background: #ebe6e6; color: var(--ink); align-self: flex-start; word-break: break-word; }
+.bub.me { background: var(--maroon); color: var(--white); align-self: flex-end; border-radius: 18px 18px 4px 18px; }
 .bub small { display: block; opacity: .68; font-size: .68rem; margin-top: .2rem; }
 
 .reply { display: flex; gap: .5rem; padding: .65rem .8rem; border-top: 1px solid var(--line); background: var(--white); }

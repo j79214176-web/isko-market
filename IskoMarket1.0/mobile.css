@@ -22,7 +22,8 @@
          height: calc(var(--topbar) + env(safe-area-inset-top, 0px)); min-height: 0; padding: 0 .8rem;
          padding-top: env(safe-area-inset-top, 0px);
          padding-left: max(.8rem, env(safe-area-inset-left, 0px)); padding-right: max(.8rem, env(safe-area-inset-right, 0px)); }
-  .logo { font-size: 1.1rem; gap: .4rem; }
+  .logo { font-size: 1.1rem; gap: .5rem; }
+  .logo::before { width: 34px; height: 34px; }
   .who { gap: .5rem; }
   .who .uname, .who .role, .who .lbl { display: none; }
   .who button { width: 38px; height: 38px; padding: 0; justify-content: center; border-radius: 50%; }
@@ -39,7 +40,9 @@
           border-bottom: 0; border-top: 3px solid transparent; min-width: 0; -webkit-tap-highlight-color: transparent; }
   nav a .nl { display: none; }
   nav a svg { width: 25px; height: 25px; }
-  nav a.on { border-top-color: var(--maroon); background: var(--maroon-tint); }
+  nav a { border-radius: 0; }
+  nav a.on { border-top-color: var(--maroon); background: var(--maroon-tint); color: var(--maroon); }
+  nav a.on .dot { background: var(--bad); color: var(--white); }
   nav a:active { background: var(--maroon-tint); }
   nav .dot { position: absolute; top: 7px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 4px;
              font-size: .66rem; border: 2px solid var(--white); box-sizing: content-box; }
@@ -54,7 +57,7 @@
   /* ---------- Headings and cards ---------- */
   h2 { font-size: 1.15rem; margin: 1.1rem 0 .6rem; }
   .stats > .stat:last-child:nth-child(odd) { grid-column: 1 / -1; }   /* an odd last tile fills the row */
-  .card, .post, .ocard, .notif { border-radius: 14px; }
+  .card, .post, .ocard, .notif { border-radius: 16px; }
 
   /* ---------- Chat (Inbox): fill the space between the top bar and the tab bar ---------- */
   body:has(.chatwrap) main { padding: 0; }
@@ -72,7 +75,6 @@
   .pcard-head { flex: 1 1 140px; }
   .pcard-acts { flex: 1 1 100%; justify-content: flex-end; }
   .logo { font-size: 1.02rem; }
-  .logo svg { width: 20px; height: 20px; }
   main { padding: .75rem .7rem 1.2rem; }
 }
 @media (max-width: 340px) {
